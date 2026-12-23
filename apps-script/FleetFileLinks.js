@@ -9,7 +9,7 @@ function attachSheetExtras_(fleet, sheet) {
     if (!sh) return fleet;
     var vals = sh.getDataRange().getValues();
 
-    fleet.files = filesFromValues_(vals);
+    fleet.files = autoLinks_(fleet, filesFromValues_(vals));   // sheet links + newest Dropbox layouts (DropboxLinks.gs)
 
     var pi = padInfoFromValues_(vals);
     fleet.rigUp   = fleet.rigUp   || {};
