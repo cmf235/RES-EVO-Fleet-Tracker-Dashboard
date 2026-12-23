@@ -36,7 +36,7 @@ function fleetSheetFor_(num) {
   return null;
 }
 
-/* ── Upload URLs -> { drawing, dwg, pumpdrawing, cert } ─────────────────
+/* ── Upload URLs -> { padlayout, monoline, drawing, dwg, pumpdrawing, cert, certDown } ─────────────────
  * Scans each row: captures a link only when the row has BOTH a known
  * label AND an http URL, so service rows ("PUMPDOWN IRON") are ignored. */
 function filesFromValues_(vals) {
@@ -47,7 +47,9 @@ function filesFromValues_(vals) {
       var s = row[c] == null ? '' : String(row[c]).trim();
       if (!s) continue;
       if (!kind) {
-        if (/rig\s*up.*draw/i.test(s))   kind = 'drawing';
+        if (/pad\s*lay\s*-?\s*out/i.test(s)) kind = 'padlayout';
+        else if (/mono\s*-?\s*line\s*(?:lay\s*-?\s*out|draw|detail)/i.test(s)) kind = 'monoline';
+        else if (/rig\s*up.*draw/i.test(s))   kind = 'drawing';   // older label for the monoline layout
         else if (/pump\s*down/i.test(s)) kind = 'pumpdrawing';
         else if (/\bdwg\b/i.test(s))     kind = 'dwg';
         else if (/cert/i.test(s))        kind = (s.toLowerCase().indexOf('dwn') !== -1 || s.toLowerCase().indexOf('down') !== -1) ? 'certDown' : 'cert';
@@ -56,7 +58,7 @@ function filesFromValues_(vals) {
     }
 
       if (kind && url && !out[kind]) {
-      var inline = (kind === 'drawing' || kind === 'pumpdrawing');  // images preview inline
+      var inline = (kind === 'padlayout' || kind === 'monoline' || kind === 'drawing' || kind === 'pumpdrawing');  // previewed in the page (PDF or image)
       out[kind] = { url: directLink_(url, inline) };
     }
   }
