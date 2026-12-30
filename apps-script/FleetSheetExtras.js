@@ -61,12 +61,12 @@ var WRITE_MAP_={
     monolineIron:'J6',pumpdownIron:'J7',lowPressureIron:'J8',flowbackIron:'J9',highPressureHoses:'J10',rigMats:'J11',pullCables:'J12',
     loadTransports:'J14',loadQty:'X14',unloadTransports:'J15',unloadQty:'X15',semiHotshot:'J16',semiQty:'X16',
     ro_startTime:'M19',ro_end:'T19',ro_dayShift:'J20',ro_dayQty:'X20',ro_nightShift:'J21',ro_nightQty:'X21',
-    misc_startTime:'M24',misc_end:'T24',misc_desc:'M23'},
+    misc_on:'J23',misc_startTime:'M24',misc_end:'T24',misc_desc:'K23',misc_oldDesc:'M23'},
   rigDown:{location:'Z3',pad:'AE3',dateTime:'AB4',logisticsDateTime:'AI4',dayShift:'Z5',nightShift:'AE5',hotel:'AJ5',
     monolineIron:'Z6',pumpdownIron:'Z7',lowPressureIron:'Z8',flowbackIron:'Z9',highPressureHoses:'Z10',rigMats:'Z11',pullCables:'Z12',
     loadTransports:'Z14',loadQty:'AN14',unloadTransports:'Z15',unloadQty:'AN15',semiHotshot:'Z16',semiQty:'AN16',
     ro_startTime:'AC19',ro_end:'AJ19',ro_dayShift:'Z20',ro_dayQty:'AN20',ro_nightShift:'Z21',ro_nightQty:'AN21',
-    misc_startTime:'AC24',misc_end:'AJ24',misc_desc:'AC23'}
+    misc_on:'Z23',misc_startTime:'AC24',misc_end:'AJ24',misc_desc:'AA23',misc_oldDesc:'AC23'}
 };
 
 function findFleetSheet_(num){
@@ -123,7 +123,17 @@ function saveFleetPanel_(body){
   var mc=data.misc||{};
   if(('start' in mc)||('startTime' in mc)) writes.push([M.misc_startTime, comboDT_(mc.start,mc.startTime)]);
   if('end' in mc) writes.push([M.misc_end, comboDT_(mc.end,'')]);
-  if('desc' in mc) S(M.misc_desc,mc.desc);
+  if('desc' in mc){
+    // Notes live after the label in the merged "MISC :" cell; clear the old hidden M23/AC23 copy.
+    var nt=String(mc.desc==null?'':mc.desc).replace(/^\s*misc\s*(:\s*|$)/i,'').trim();
+    writes.push([M.misc_desc, nt?'MISC : '+nt:'MISC :']);
+    writes.push([M.misc_oldDesc, '']);
+  }
+  if(('desc' in mc)||('start' in mc)){
+    // Tick (or untick) the MISC box to match, but only where that cell is a checkbox.
+    var any=!!(String(mc.desc||'').trim()||String(mc.start||'').trim());
+    try{ var dv=sh.getRange(M.misc_on).getDataValidation(); if(dv&&dv.getCriteriaType()===SpreadsheetApp.DataValidationCriteria.CHECKBOX) writes.push([M.misc_on, any]); }catch(e){}
+  }
   for(var i=0;i<writes.length;i++){ sh.getRange(writes[i][0]).setValue(writes[i][1]); }
   try{ CacheService.getScriptCache().remove('dashData'); }catch(e){}
   return {ok:true, fleet:num, side:side, wrote:writes.length};

@@ -361,7 +361,7 @@ var PANEL_MAP = {
     highPressureHoses:'J10', rigMats:'J11', pullCables:'J12',
     loadTransports:'J14', loadQty:'X14', unloadTransports:'J15', unloadQty:'X15', semiHotshot:'J16', semiQty:'X16',
     roustabout:{ start:'M19', startTime:'M19', end:'T19', dayShift:'J20', dayQty:'X20', nightShift:'J21', nightQty:'X21' },
-    misc:{ start:'M24', startTime:'M24', end:'T24', desc:'M23' }
+    misc:{ on:'J23', start:'M24', startTime:'M24', end:'T24', desc:'K23', oldDesc:'M23' }
   },
   rigDown: {
     location:'Z3', pad:'AE3', date:'AB4', time:'AB4', logisticsDate:'AI4', logisticsTime:'AI4',
@@ -370,7 +370,7 @@ var PANEL_MAP = {
     highPressureHoses:'Z10', rigMats:'Z11', pullCables:'Z12',
     loadTransports:'Z14', loadQty:'AN14', unloadTransports:'Z15', unloadQty:'AN15', semiHotshot:'Z16', semiQty:'AN16',
     roustabout:{ start:'AC19', startTime:'AC19', end:'AJ19', dayShift:'Z20', dayQty:'AN20', nightShift:'Z21', nightQty:'AN21' },
-    misc:{ start:'AC24', startTime:'AC24', end:'AJ24', desc:'AC23' }
+    misc:{ on:'Z23', start:'AC24', startTime:'AC24', end:'AJ24', desc:'AA23', oldDesc:'AC23' }
   }
 };
 
@@ -661,6 +661,8 @@ function fmtTime(val) {
 }
 function safeTime(sh, cell) { try { return fmtTime(_getCell(sh, cell)); } catch(e) { return ''; } }
 function safeNum(sh, cell) { try { var v = _getCell(sh, cell); return (v === '' || v === null || v === undefined) ? 0 : Number(v); } catch(e) { return 0; } }
+// Misc notes are typed in the merged "MISC :" label cell (K23 / AA23), after the label.
+function miscNotes_(v) { return String(v == null ? '' : v).replace(/^\s*misc\s*(:\s*|$)/i, '').trim(); }
 function safeBool(sh, cell) { try { return _getCell(sh, cell) === true; } catch(e) { return false; } }
 
 
@@ -686,7 +688,7 @@ function safeBool(sh, cell) { try { return _getCell(sh, cell) === true; } catch(
       unloadTransports:  safeBool(sh, M.unloadTransports), unloadQty: safeNum(sh, M.unloadQty),
       semiHotshot:       safeBool(sh, M.semiHotshot), semiQty: safeNum(sh, M.semiQty),
       roustabout: { start: safeDate(sh, M.roustabout.start), startTime: safeTime(sh, M.roustabout.startTime), end: safeDate(sh, M.roustabout.end), dayShift: safeBool(sh, M.roustabout.dayShift), dayQty: safeNum(sh, M.roustabout.dayQty), nightShift: safeBool(sh, M.roustabout.nightShift), nightQty: safeNum(sh, M.roustabout.nightQty) },
-      misc: { start: safeDate(sh, M.misc.start), startTime: safeTime(sh, M.misc.startTime), end: safeDate(sh, M.misc.end), desc: safeStr(sh, M.misc.desc) }
+      misc: { on: safeBool(sh, M.misc.on), start: safeDate(sh, M.misc.start), startTime: safeTime(sh, M.misc.startTime), end: safeDate(sh, M.misc.end), desc: miscNotes_(safeStr(sh, M.misc.desc)) || safeStr(sh, M.misc.oldDesc) }
     };
   }
 
